@@ -36,7 +36,7 @@ def file_md5(path):
 def download_data():
     """Make sure a verified copy of the CSV is in data/ and return its path."""
     if DATA_PATH.exists() and file_md5(DATA_PATH) == EXPECTED_MD5:
-        print(f"Already downloaded, md5 OK: {DATA_PATH}")
+        print(f"Already downloaded, md5 OK: data/{DATA_PATH.name}")
         return DATA_PATH
 
     DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -58,7 +58,7 @@ def download_data():
 
     tmp_path.replace(DATA_PATH)
     size_mb = DATA_PATH.stat().st_size / 1e6
-    print(f"Saved {size_mb:.1f} MB, md5 OK: {DATA_PATH}")
+    print(f"Saved {size_mb:.1f} MB, md5 OK: data/{DATA_PATH.name}")
     return DATA_PATH
 
 
