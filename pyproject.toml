@@ -10,7 +10,8 @@ dependencies = [
     "fastapi>=0.168.4",
     "numpy>=2.5.5",
     "pydantic>=2.14.4",
-    "scikit-learn>=1.10.0",
+    # 1.9, because Smart App Control in Windows still blocks parts of the new 1.10
+    "scikit-learn>=1.9.1,<1.10",
     "scipy>=1.18.1",
     "uvicorn>=0.58.0",
 ]
