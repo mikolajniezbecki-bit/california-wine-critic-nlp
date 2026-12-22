@@ -1,0 +1,23 @@
+# Dataset (52.9 MB) - get it with: uv run python download_data.py
+data/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Local settings and secrets
+.env
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Note: model.bin is committed on purpose (SPEC section 4), so it is not listed here

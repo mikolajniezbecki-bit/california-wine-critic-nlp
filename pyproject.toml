@@ -1,0 +1,32 @@
+[project]
+name = "california-wine-critic-nlp"
+version = "0.1.0"
+description = "Predicts a wine critic's score from the tasting note and shows which words drive it (California wine, Wine Enthusiast reviews)"
+# Exactly one Python minor version: model.bin is a pickle, so training and
+# serving (Docker: python:3.12-slim-bookworm) should run on the same one.
+requires-python = "==3.12.*"
+# Main dependencies = only what the API needs. This keeps the Docker image small.
+dependencies = [
+    "fastapi>=0.168.4",
+    "numpy>=2.5.5",
+    "pydantic>=2.14.4",
+    "scikit-learn>=1.10.0",
+    "scipy>=1.18.1",
+    "uvicorn>=0.58.0",
+]
+
+[dependency-groups]
+# Notebook, training and tests. Installed by default with `uv sync`,
+# left out of Docker with `uv sync --locked --no-dev`.
+dev = [
+    "httpx>=0.29.0",
+    "jupyter>=1.1.1",
+    "matplotlib>=3.11.2",
+    "pandas>=3.1.2",
+    "pytest>=9.2.0",
+    "requests>=2.34.2",
+    "seaborn>=0.13.2",
+    "statsmodels>=0.15.0",
+    "wordcloud>=1.9.6",
+    "xgboost>=3.5.0",
+]
