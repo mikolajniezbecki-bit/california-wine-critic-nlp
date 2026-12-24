@@ -31,3 +31,7 @@ dev = [
     "wordcloud>=1.9.6",
     "xgboost>=3.5.0",
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]  # so that the tests can import predict.py
