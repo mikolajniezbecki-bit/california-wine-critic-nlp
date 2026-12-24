@@ -1,0 +1,71 @@
+# Repeats the whole project on a clean machine, with the commands from the README:
+# installation, data download, training, tests and the notebook.
+name: Reproducibility
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - notebook.ipynb
+      - "*.py"
+      - "tests/**"
+      - pyproject.toml
+      - uv.lock
+      - .python-version
+      - .github/workflows/reproduce.yml
+  workflow_dispatch: # adds a "Run workflow" button on GitHub
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  # The metrics in the README. The jobs fail if a clean run gives other numbers.
+  TRAIN_RESULT: "Test RMSE 1.551, MAE 1.229, R2 0.775"
+  NOTEBOOK_RESULT: "test \\(trained on train \\+ validation\\) +1\\.551 +1\\.229 +0\\.775"
+
+jobs:
+  train:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install
+        run: |
+          pipx install uv==0.14.0
+          uv sync --locked
+
+      - name: Download the data
+        run: uv run python download_data.py
+
+      - name: Train the model and compare the metrics
+        run: |
+          rm model.bin
+          uv run python train.py | tee train.log
+          grep -qF "$TRAIN_RESULT" train.log
+          echo "::notice::train.py on a clean machine: $(grep 'Test RMSE' train.log)"
+
+      - name: Run the tests with the new model
+        run: uv run pytest
+
+  notebook:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install
+        run: |
+          pipx install uv==0.14.0
+          uv sync --locked
+
+      - name: Execute the notebook and compare the metrics
+        run: |
+          uv run python download_data.py
+          uv run jupyter nbconvert --to notebook --execute --output executed.ipynb notebook.ipynb
+          grep -qE "$NOTEBOOK_RESULT" executed.ipynb
+          echo "::notice::notebook.ipynb executed on a clean machine in $((SECONDS / 60)) minutes"
