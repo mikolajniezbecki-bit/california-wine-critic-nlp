@@ -1,0 +1,56 @@
+# Builds the Docker image and tests the running container with the limits of
+# Render's free plan (512 MB of memory, 0.1 CPU). Free for public repositories.
+name: Docker test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - pyproject.toml
+      - uv.lock
+      - predict.py
+      - wine_text.py
+      - model.bin
+      - test.py
+      - .github/workflows/docker.yml
+  workflow_dispatch: # adds a "Run workflow" button on GitHub
+
+permissions:
+  contents: read
+
+jobs:
+  docker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the image
+        run: |
+          docker build -t wine-critic .
+          docker images wine-critic
+
+      - name: Start the container
+        # Render sets PORT itself (10000 by default), so we test that too
+        run: >
+          docker run -d --name wine-critic
+          --memory 512m --memory-swap 512m --cpus 0.1
+          -e PORT=10000 -p 9696:10000 wine-critic
+
+      - name: Wait until the service answers
+        run: |
+          start=$(date +%s)
+          timeout 240 sh -c 'until curl -sf http://localhost:9696/health; do sleep 2; done'
+          echo " - ready after $(( $(date +%s) - start )) seconds"
+
+      - name: Send the example tasting notes
+        run: |
+          pipx install uv==0.14.0
+          uv run --no-project --with requests python test.py
+          docker stats --no-stream wine-critic
+
+      - name: Show the log of the container
+        if: always()
+        run: docker logs wine-critic

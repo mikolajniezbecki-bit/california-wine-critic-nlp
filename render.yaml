@@ -1,0 +1,12 @@
+# Deployment on Render, see deploy/README.md
+# Reference: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: california-wine-critic
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free  # without this line Render would choose a paid plan
+    region: frankfurt
+    branch: main
+    healthCheckPath: /health
+    autoDeployTrigger: "off"  # deploy by hand, so that README changes do not start a new build

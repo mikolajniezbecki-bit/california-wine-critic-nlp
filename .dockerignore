@@ -1,0 +1,23 @@
+# Not needed to serve the model
+.git
+.venv
+data/
+images/
+deploy/
+.github/
+render.yaml
+tests/
+notebook.ipynb
+train.py
+test.py
+download_data.py
+*.md
+
+# Caches and local settings
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.env
