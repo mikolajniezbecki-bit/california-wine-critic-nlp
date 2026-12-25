@@ -148,7 +148,10 @@ measured at the same price and vintage (and the same variety, when all wines are
 ![Style words by critic](images/paper/fig8_style_words_by_critic.png)
 
 - **All three main critics agree** on general praise (*complex*, *delicious*, *impressive*), *elegant* and *silky* (up), and on
-  *simple*, *rustic* and *sweet* (down). The strongest words are nearly the same for Cabernet Sauvignon, Chardonnay and Pinot Noir.
+  *simple*, *rustic* and *sweet* (down).
+- **The varieties share most of this language, but not all of it.** In separate models for Cabernet Sauvignon, Chardonnay and Pinot Noir,
+  the word weights have a correlation of 0.61 between two varieties, compared with 0.65 between two halves of the same variety.
+  The difference is small, but larger than chance.
 - **Some words belong to one critic.** Of the three, only Virginie Boone scores wines higher with *minerality* and lower with *oak*. Matt Kettmann uses
   *minerality* even more often, without any clear effect, and Jim Gordon never does.
 - **On some words they disagree.** *Ripe* goes with lower scores for Boone and higher scores for Gordon.
