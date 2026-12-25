@@ -20,4 +20,4 @@ __pycache__/
 Thumbs.db
 desktop.ini
 
-# Note: model.bin is committed on purpose (SPEC section 4), so it is not listed here
+# Note: model.bin is committed on purpose, so it is not listed here

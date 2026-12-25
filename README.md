@@ -49,7 +49,7 @@ and predicts the score. This is a regression problem, measured with RMSE in poin
 1. **An API for wine students and enthusiasts.** You paste your own note and learn that it "reads like a 91-point
    review", with the words that made the difference. This helps to practise the vocabulary of critics, and to put a
    number on notes that come without a score.
-2. **A tool for research.** The fitted model shows how critics write about California wine, especially Pinot Noir.
+2. **A tool for research.** The fitted model shows how critics write about California wine, with Pinot Noir as a case study.
 
 **Why the critic's own note is not leakage here.** The same person writes the note and gives the score, at the same
 time. If the goal were to predict the score *before* anyone tastes the wine, using the note would be leakage. The goal
@@ -89,7 +89,8 @@ The full analysis is in [`notebook.ipynb`](notebook.ipynb), section 3.
 
 ![Price and score](images/price_vs_score.png)
 
-**Words.** High scores go with complexity, vineyards and ageing, low scores with plain descriptions and faint praise (*simple*, *good*).
+**Words.** High-scoring notes talk about complexity, vineyards and ageing, low-scoring notes use plain descriptions (*sweet*, *simple*, *little*).
+Not every word means the same to every critic, see the [research findings](#research-findings).
 
 ![Word clouds for high and low scores](images/word_clouds.png)
 
@@ -97,9 +98,9 @@ Two warnings for everything that follows:
 
 - **Length:** critics write more about better wines. The number of words alone has a correlation of 0.68 with the score.
 - **Critics:** 45.5% of the California reviews are unsigned, and each of the three main critics covers mostly their own regions.
-  The map below shows this for Pinot Noir, and it is the starting point of the second research question.
+  The map below shows this, and it is the starting point of the second research question.
 
-<img src="images/region_critic_heatmap.png" alt="California Pinot Noir reviews by region and critic" width="560">
+<img src="images/paper/fig4_region_critic_heatmap.png" alt="California reviews by region and critic" width="420">
 
 ## Modeling
 
@@ -128,7 +129,9 @@ worse, needed much more time, and is harder to explain. In Ridge every word has 
 
 - 5-fold cross-validation: RMSE 1.572 ± 0.009.
 - Wineries that the model has never seen: 1.600, compared with 1.581 for random splits of the same size. So it has learned the language, not the names of the producers.
-- Without the critic: 1.574, so the API works well when the critic is unknown.
+- Without a critic, the API averages the predictions for the three main critics. This is less accurate: RMSE 1.674, and the scores
+  are 0.34 points too high on average, because the unsigned reviews in the data have lower scores. (A model trained without the
+  critic reaches 1.574, but the API does not use it.)
 
 **Final model on the test data: RMSE 1.551, MAE 1.229, R² 0.775.** 81% of the predictions are within 2 points of the real score.
 The model is too careful at both ends: wines with 95 points and more are predicted 1.6 points too low on average.
@@ -137,31 +140,52 @@ The model is too careful at both ends: wines with 95 points and more are predict
 
 ## Research findings
 
-These results describe what goes together in the reviews. They do not show causes. Details are in the notebook, section 10.
+These results describe what goes together in the reviews. They do not show causes. The effects of words, regions and critics are
+measured at the same price and vintage (and the same variety, when all wines are used). Details are in the notebook, section 10.
 
-### 1. What language goes with high scores for Pinot Noir?
+### 1. What language goes with high scores, and do the critics agree?
 
-<img src="images/paper/fig3_words_up_down_pinot.png" alt="Words that move the score of a Pinot Noir" width="420">
+![Style words by critic](images/paper/fig8_style_words_by_critic.png)
 
-- General praise (*gorgeous*, *beautiful*), a fine texture (*velvety*, *delicate*) and *minerality* raise the score. Words for ripeness and sweetness do not.
-- The language of praise is mostly the same as for other wines. We found no reliable list of "Pinot-only" words.
-- Typical words of a region are often the words of its critic: Matt Kettmann uses *nose* in 71% of his Pinot notes, Virginie Boone in 7%.
-- When the price doubles, the score is 3.0 points higher. Next to the text, only 1.0 of these points is left, because the words already show most of it.
+- **All three main critics agree** on general praise (*complex*, *delicious*, *impressive*), *elegant* and *silky* (up), and on
+  *simple*, *rustic* and *sweet* (down). The strongest words are nearly the same for Cabernet Sauvignon, Chardonnay and Pinot Noir.
+- **Some words belong to one critic.** Of the three, only Virginie Boone scores wines higher with *minerality* and lower with *oak*. Matt Kettmann uses
+  *minerality* even more often, without any clear effect, and Jim Gordon never does.
+- **On some words they disagree.** *Ripe* goes with lower scores for Boone and higher scores for Gordon.
+- When the price doubles, the score is 2.3 points higher. Next to the text, only 1.0 of these points is left, because the words
+  already show most of it.
 
 ### 2. How much of the "region effect" is the critic effect?
 
-<img src="images/paper/fig5_region_effects_with_without_critic.png" alt="Region effects without and with the critic" width="420">
+<img src="images/paper/fig5_region_effects_with_without_critic.png" alt="Region effects compared with Sonoma" width="420">
 
-- Without the critic, the four regions covered by Kettmann score 0.8 to 1.5 points **higher** than Russian River Valley at the same price. With the critic in the model they are 0.3 to 1.0 points **lower**.
-- The two effects cannot be fully separated: the comparison between Boone and Kettmann rests on only 35 reviews (1%).
-- In the unsigned reviews these regions have no advantage. This suggests that most of it belongs to the critic.
-- Comparisons within one critic are safer. Boone, for example, gives Carneros 1.2 points less than Russian River Valley.
+- **Central Coast and Sonoma:** without the critic, the Central Coast scores 0.7 points **higher**. With the critic it is 0.4 points
+  **lower**, and in the unsigned reviews 0.5 points lower.
+- **Napa and Sonoma**, in Boone's reviews only: the average score is the same (89.7). At the same variety, price and vintage, Napa is
+  0.3 points lower.
+- **A hidden confounder:** in the regions that both cover, Gordon seems to give 1.4 points more than Boone. But 54% of Boone's
+  reviews there are of vintages up to 2011, which score lower (Gordon: 8%). With the vintage in the model the difference is only 0.5 points, and it is no longer clear.
 
 ### 3. What do scores say, and not say, about quality?
 
 - The text alone explains 74% of the variance of the scores, the price alone 32%.
+- The model recognises only one in four of the wines with 95 points and more. What makes these notes special is often a rare word or a whole sentence.
 - The same wine, reviewed twice by the same critic, gets scores that differ by 1.8 points on average (only 37 pairs). Small differences between scores mean little.
-- The data does not say whether the wines were tasted blind, or what consumers think of them.
+
+### Case study: Pinot Noir
+
+<img src="images/paper/fig10_pinot_region_effects.png" alt="Pinot Noir: region effects without and with the critic" width="420">
+
+- Without the critic, the four appellations covered by Kettmann score 0.8 to 1.6 points higher than Russian River Valley. With the critic no clear difference is left.
+- Comparisons within one critic are safer: Boone gives Carneros 1.1 points less than Russian River Valley.
+- They are not always safe. In Anderson Valley, Boone tasted the vintages up to 2012 and Gordon mostly the later ones. Only 12 reviews can be compared at the same vintage.
+
+### What the data cannot separate
+
+- **The Central Coast from Matt Kettmann**, who wrote 92% of its signed reviews. Only 327 of 5,802 reviews separate the region from the critic,
+  and about half of these are Boone's reviews from a single place, Livermore Valley. So nobody can say from this data whether the Central Coast scores higher than Sonoma.
+- **The critic from the vintage and the date of the tasting.** The critics covered the same regions in different years, and the date of the review is not in the data.
+- **The score from the quality of the wine.** The data does not say whether the wines were tasted blind, or what consumers think of them.
 
 ## Project structure
 
@@ -179,8 +203,7 @@ These results describe what goes together in the reviews. They do not show cause
 ├── render.yaml           # cloud deployment
 ├── deploy/README.md      # deployment guide, step by step
 ├── .github/workflows/    # automatic checks: Docker and reproducibility
-├── images/               # charts and screenshots
-└── SPEC.md               # the plan of the project
+└── images/               # charts and screenshots, images/paper/ has the figures for the paper
 ```
 
 ## How to run it
@@ -211,7 +234,7 @@ uv run python train.py            # a few seconds, saves model.bin
 uv run jupyter lab notebook.ipynb
 ```
 
-To execute the whole notebook without opening it (about 5 minutes on a laptop with 16 threads, longer on small machines):
+To execute the whole notebook without opening it (about 7 minutes on a laptop with 16 threads, longer on small machines):
 
 ```bash
 uv run jupyter nbconvert --to notebook --execute --inplace notebook.ipynb
@@ -258,7 +281,7 @@ The container listens on port 9696, or on the port in the environment variable `
 | `price` | yes | Price in USD, 1–5,000 |
 | `variety` | no | Default: `Pinot Noir` |
 | `region` | no | For example `Sta. Rita Hills`. Unknown regions are treated as "other", with a warning |
-| `critic` | no | `Virginie Boone`, `Matt Kettmann` or `Jim Gordon`. Default: "average critic", the mean of the three, weighted by their number of reviews |
+| `critic` | no | `Virginie Boone`, `Matt Kettmann` or `Jim Gordon`. Default: "average critic", the mean of the three, weighted by their number of reviews (a little less accurate, see [Modeling](#modeling)) |
 
 ```bash
 curl -X POST https://california-wine-critic.onrender.com/predict \
@@ -292,9 +315,14 @@ curl -X POST https://california-wine-critic.onrender.com/predict \
 `contribution` is the number of points that a word adds to the prediction. Almost every word adds a little
 (+0.2 on average), so a small plus is not really praise.
 
+**What `<year>` means.** The model does not see years. Before scoring, every year in the note becomes `<year>`, and every other number `<num>`.
+So `<year>` in `words_up` means "a year or a drinking window is mentioned". It **raises the score**, whatever the year is, because critics
+give drinking windows mostly to wines worth keeping. With "Drink 2026–2030." at the end, the note above gets 83.1 points instead of 81.5.
+
 ## Cloud deployment
 
-The API runs on the free plan of [Render](https://render.com): **<https://california-wine-critic.onrender.com>**.
+The API runs on the free plan of [Render](https://render.com): **<https://california-wine-critic.onrender.com/docs>**.
+(The address without `/docs` answers 404, because the API has no start page.)
 Render builds the `Dockerfile` as described in [`render.yaml`](render.yaml). The step-by-step guide is in
 [`deploy/README.md`](deploy/README.md).
 
@@ -321,7 +349,7 @@ The interactive documentation, with an answer from the deployed service:
 **Next steps**
 
 - Try sentence embeddings, which could understand negation and rare words. Pairs of words did not help.
-- Add reviews from other publications, to separate the critic from the region.
+- Add reviews from other publications, to separate the critic from the region, and the date of each review.
 - Collect notes written by students, and check how the scores fit them.
 
 ## Acknowledgements
